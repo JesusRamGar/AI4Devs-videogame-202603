@@ -1,0 +1,770 @@
+/* ══════════════════════════════════════════════
+   MathGalaxyKids — Paleta espacial
+   Azul oscuro · Morado · Dorado · Blanco
+   ══════════════════════════════════════════════ */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  color: #fff;
+  overflow: hidden;
+  background: #050510;
+}
+
+/* ── Fondo espacial: gradiente radial ── */
+#galaxy-stage {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(ellipse at 20% 50%, rgba(60, 20, 100, 0.4) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 20%, rgba(20, 40, 120, 0.3) 0%, transparent 50%),
+    radial-gradient(ellipse at center, #0d0a1e 0%, #050510 100%);
+}
+
+/* ── Capa de estrellas estáticas (generadas por JS) ── */
+#starfield {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.star {
+  position: absolute;
+  background: #fff;
+  border-radius: 50%;
+  opacity: var(--o, 0.5);
+  animation: twinkle var(--dur, 3s) var(--del, 0s) infinite alternate ease-in-out;
+}
+
+@keyframes twinkle {
+  to { opacity: 0.05; }
+}
+
+/* ── Contenedor del juego ── */
+#game-container {
+  position: relative;
+  z-index: 1;
+  width: min(560px, 95vw);
+  text-align: center;
+  padding: 1rem;
+}
+
+/* ── Sistema de pantallas ── */
+.screen {
+  display: none;
+}
+
+.screen.active {
+  display: block;
+  animation: screenFadeIn 0.4s ease;
+}
+
+@keyframes screenFadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ══════════════════════════════════════════════
+   Pantalla: Hangar de misiones
+   ══════════════════════════════════════════════ */
+
+.hangar-logo {
+  font-size: clamp(3rem, 10vw, 5rem);
+  margin-bottom: 0.25rem;
+  filter: drop-shadow(0 0 16px rgba(255, 215, 0, 0.6));
+}
+
+#screen-hangar h1 {
+  font-size: clamp(1.8rem, 6vw, 3rem);
+  font-weight: 800;
+  color: #ffd700;
+  text-shadow: 0 0 24px rgba(255, 215, 0, 0.4);
+  letter-spacing: 0.02em;
+  margin-bottom: 0.35rem;
+}
+
+.hangar-subtitle {
+  font-size: clamp(0.85rem, 2.5vw, 1rem);
+  color: #9b7ec8;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 2rem;
+}
+
+/* Panel de estado del motor */
+.status-panel {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 215, 0, 0.18);
+  border-radius: 14px;
+  padding: 1.5rem 2rem;
+  backdrop-filter: blur(4px);
+}
+
+.status-label {
+  font-size: 0.72rem;
+  color: #6a5a9a;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-bottom: 0.4rem;
+}
+
+.status-value {
+  font-size: clamp(1.2rem, 4vw, 1.6rem);
+  font-weight: 700;
+  color: #ffd700;
+}
+
+.status-value #mission-count {
+  font-size: 1.1em;
+}
+
+.mission-list {
+  margin-top: 0.9rem;
+  min-height: 2rem;
+  color: #7a6aa8;
+  font-style: italic;
+  font-size: 0.9rem;
+}
+
+/* Badge por misión registrada */
+.mission-badge {
+  display: inline-block;
+  background: rgba(255, 215, 0, 0.1);
+  border: 1px solid rgba(255, 215, 0, 0.4);
+  border-radius: 20px;
+  padding: 0.25rem 0.9rem;
+  margin: 0.2rem;
+  font-size: 0.85rem;
+  color: #ffd700;
+  font-style: normal;
+  font-weight: 600;
+}
+
+/* Línea de estado del motor */
+.engine-status {
+  margin-top: 1.5rem;
+  font-size: 0.72rem;
+  color: #3a2a5a;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.engine-status span {
+  color: #4caf50;
+  font-weight: 700;
+}
+
+/* ══════════════════════════════════════════════
+   Utilidades compartidas (para futuros minijuegos)
+   ══════════════════════════════════════════════ */
+
+/* Botón grande — mínimo 80×80px, tap-friendly (UX infantil) */
+.btn-galaxy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 80px;
+  min-height: 80px;
+  padding: 0.75rem 1.5rem;
+  font-size: clamp(1.1rem, 4vw, 1.4rem);
+  font-weight: 700;
+  color: #050510;
+  background: #ffd700;
+  border: none;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s;
+  box-shadow: 0 4px 16px rgba(255, 215, 0, 0.3);
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.btn-galaxy:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 24px rgba(255, 215, 0, 0.45);
+}
+
+.btn-galaxy:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(255, 215, 0, 0.2);
+}
+
+.btn-galaxy:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Texto de pregunta */
+.question-text {
+  font-size: clamp(1.3rem, 5vw, 1.8rem);
+  font-weight: 600;
+  line-height: 1.4;
+  color: #fff;
+  margin-bottom: 1rem;
+}
+
+/* Respuesta correcta / incorrecta */
+.feedback-correct {
+  animation: pulseGold 0.4s ease;
+}
+
+.feedback-wrong {
+  animation: shakeRocket 0.4s ease;
+}
+
+@keyframes pulseGold {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.08); box-shadow: 0 0 32px rgba(255, 215, 0, 0.8); }
+  100% { transform: scale(1); }
+}
+
+@keyframes shakeRocket {
+  0%, 100% { transform: translateX(0); }
+  25%       { transform: translateX(-6px); }
+  75%       { transform: translateX(6px); }
+}
+
+/* ══════════════════════════════════════════════
+   Hangar: mission cards
+   ══════════════════════════════════════════════ */
+
+.mission-card {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.9rem 1rem;
+  margin: 0.5rem 0;
+  width: 100%;
+  background: rgba(255, 215, 0, 0.05);
+  border: 1px solid rgba(255, 215, 0, 0.2);
+  border-radius: 16px;
+  font-style: normal;
+  color: #fff;
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s, border-color 0.15s, transform 0.12s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mission-card:hover, .mission-card:focus-visible {
+  background: rgba(255, 215, 0, 0.1);
+  border-color: rgba(255, 215, 0, 0.5);
+  transform: translateX(4px);
+  outline: none;
+}
+
+.mission-card:active {
+  transform: translateX(2px);
+}
+
+.mission-card-arrow {
+  color: rgba(255, 215, 0, 0.5);
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.mission-card-icon {
+  font-size: 2rem;
+  flex-shrink: 0;
+}
+
+.mission-card-info {
+  flex: 1;
+  text-align: left;
+}
+
+.mission-card-name {
+  font-weight: 700;
+  font-size: 1rem;
+  color: #ffd700;
+}
+
+.mission-card-desc {
+  font-size: 0.8rem;
+  color: #9b7ec8;
+  margin-top: 0.1rem;
+}
+
+/* ══════════════════════════════════════════════
+   Minijuego: Cohete Explorador
+   ══════════════════════════════════════════════ */
+
+.cohete-game {
+  padding: 0.25rem 0;
+}
+
+.game-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.game-progress {
+  font-size: 0.85rem;
+  color: #9b7ec8;
+}
+
+.game-score-badge {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #ffd700;
+}
+
+.ce-rocket {
+  position: relative;
+  font-size: clamp(2.8rem, 10vw, 4rem);
+  display: block;
+  text-align: center;
+  margin: 0.25rem 0;
+}
+
+.star-particle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  font-size: 1rem;
+  pointer-events: none;
+  animation: starBurst 0.75s ease-out forwards;
+  animation-delay: var(--del, 0s);
+}
+
+@keyframes starBurst {
+  0%   { transform: translate(-50%, -50%) rotate(var(--angle, 0deg)) translateY(0)     scale(1);   opacity: 1; }
+  100% { transform: translate(-50%, -50%) rotate(var(--angle, 0deg)) translateY(-52px) scale(0.2); opacity: 0; }
+}
+
+.rocket-launch {
+  animation: rocketLaunch 0.9s ease-out;
+}
+
+.rocket-wobble {
+  animation: shakeRocket 0.5s ease;
+}
+
+@keyframes rocketLaunch {
+  0%   { transform: translateY(0) scale(1); }
+  40%  { transform: translateY(-28px) scale(1.25); filter: drop-shadow(0 0 12px #ffd700); }
+  70%  { transform: translateY(-12px) scale(1.1); }
+  100% { transform: translateY(0) scale(1); filter: none; }
+}
+
+.star-group {
+  font-size: 1.05em;
+  letter-spacing: 0.04em;
+  word-break: break-all;
+}
+
+.ce-feedback {
+  min-height: 1.6rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin: 0.4rem 0;
+  text-align: center;
+}
+
+.ce-ok { color: #4cff80; }
+.ce-ko { color: #ff7070; }
+
+.answer-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.answer-btn {
+  width: 100%;
+  font-size: clamp(1.5rem, 6vw, 2.2rem);
+  font-weight: 800;
+  border-radius: 50px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.25);
+}
+
+.answer-grid .answer-btn:nth-child(1) {
+  background: radial-gradient(circle at 35% 35%, #ff9977, #cc3300);
+  color: #fff;
+}
+
+.answer-grid .answer-btn:nth-child(2) {
+  background: radial-gradient(circle at 35% 35%, #ffe066, #cc9900);
+  color: #050510;
+}
+
+.answer-grid .answer-btn:nth-child(3) {
+  background: radial-gradient(circle at 35% 35%, #77aaff, #1133cc);
+  color: #fff;
+}
+
+.answer-grid .answer-btn:nth-child(4) {
+  background: radial-gradient(circle at 35% 35%, #ffbb66, #884400);
+  color: #fff;
+}
+
+.answer-btn:hover:not(:disabled) {
+  transform: translateY(-3px) scale(1.05);
+  filter: brightness(1.12);
+  box-shadow: 0 8px 28px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.3);
+}
+
+.answer-correct {
+  background: #4cff80 !important;
+  color: #050510 !important;
+  box-shadow: 0 0 20px rgba(76, 255, 128, 0.5) !important;
+}
+
+.answer-wrong {
+  background: #ff4444 !important;
+  color: #fff !important;
+  opacity: 0.75;
+}
+
+/* ══════════════════════════════════════════════
+   Pantalla de resultados
+   ══════════════════════════════════════════════ */
+
+.results-screen {
+  padding: 0.25rem 0;
+}
+
+.results-icon {
+  font-size: clamp(2.8rem, 10vw, 4.5rem);
+  margin-bottom: 0.15rem;
+}
+
+.results-title {
+  font-size: clamp(1.3rem, 5vw, 1.9rem);
+  color: #ffd700;
+  font-weight: 800;
+  margin-bottom: 0.35rem;
+}
+
+.results-score {
+  font-size: clamp(1.7rem, 7vw, 2.4rem);
+  font-weight: 800;
+  color: #ffd700;
+  margin-bottom: 0.15rem;
+}
+
+.results-score-label {
+  font-size: clamp(0.75rem, 2.5vw, 0.9rem);
+  color: #9b7ec8;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 0.3rem;
+}
+
+.results-rank {
+  font-size: clamp(0.95rem, 3.5vw, 1.2rem);
+  color: #9b7ec8;
+  margin-bottom: 1.2rem;
+}
+
+.alias-label {
+  font-size: 0.8rem;
+  color: #9b7ec8;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  text-align: left;
+}
+
+.results-alias-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.alias-input {
+  background: rgba(255, 255, 255, 0.07);
+  border: 2px solid rgba(255, 215, 0, 0.4);
+  border-radius: 10px;
+  padding: 0.65rem 1rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #ffd700;
+  text-align: center;
+  letter-spacing: 0.15em;
+  outline: none;
+  width: 100%;
+}
+
+.alias-input::placeholder {
+  color: rgba(255, 215, 0, 0.3);
+}
+
+.alias-input:focus {
+  border-color: #ffd700;
+  background: rgba(255, 215, 0, 0.08);
+}
+
+.leaderboard {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 215, 0, 0.15);
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+  margin-bottom: 0.9rem;
+  text-align: left;
+}
+
+.board-title {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #6a5a9a;
+  margin-bottom: 0.5rem;
+  text-align: center;
+}
+
+.board-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.3rem 0;
+  font-size: 0.9rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.board-row:last-child { border-bottom: none; }
+
+.board-pos {
+  width: 1.4rem;
+  font-weight: 700;
+  color: #ffd700;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.board-alias {
+  flex: 1;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+.board-score {
+  font-weight: 700;
+  color: #ffd700;
+}
+
+.board-empty {
+  color: #6a5a9a;
+  font-style: italic;
+  text-align: center;
+  font-size: 0.88rem;
+}
+
+.btn-return {
+  width: 100%;
+}
+
+/* ══════════════════════════════════════════════
+   Minijuego: Asteroides
+   ══════════════════════════════════════════════ */
+
+.asteroides-game {
+  padding: 0.25rem 0;
+}
+
+.as-asteroid {
+  position: relative;
+  font-size: clamp(2.8rem, 10vw, 4rem);
+  display: block;
+  text-align: center;
+  margin: 0.25rem 0;
+}
+
+.rock-group {
+  font-size: 1.05em;
+  letter-spacing: 0.04em;
+  word-break: break-all;
+}
+
+.rock-particle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  font-size: 1rem;
+  pointer-events: none;
+  animation: rockBurst 0.75s ease-out forwards;
+  animation-delay: var(--del, 0s);
+}
+
+@keyframes rockBurst {
+  0%   { transform: translate(-50%, -50%) rotate(var(--angle, 0deg)) translateY(0)     scale(1);   opacity: 1; }
+  100% { transform: translate(-50%, -50%) rotate(var(--angle, 0deg)) translateY(-52px) scale(0.2); opacity: 0; }
+}
+
+.asteroid-explode {
+  animation: asteroidExplode 0.9s ease-out;
+}
+
+.asteroid-bounce {
+  animation: asteroidBounce 0.55s ease;
+}
+
+@keyframes asteroidExplode {
+  0%   { transform: scale(1); }
+  30%  { transform: scale(1.35); filter: drop-shadow(0 0 14px #ff6600); }
+  60%  { transform: scale(0.8); }
+  100% { transform: scale(1); filter: none; }
+}
+
+@keyframes asteroidBounce {
+  0%, 100% { transform: translate(0, 0); }
+  20%       { transform: translate(-8px, -5px); }
+  40%       { transform: translate(8px, 5px); }
+  60%       { transform: translate(-4px, -3px); }
+  80%       { transform: translate(4px, 3px); }
+}
+
+.as-feedback {
+  min-height: 1.6rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin: 0.4rem 0;
+  text-align: center;
+}
+
+.as-ok { color: #4cff80; }
+.as-ko { color: #ff7070; }
+
+/* ══════════════════════════════════════════════
+   Minijuego: Lunas de Júpiter
+   ══════════════════════════════════════════════ */
+
+.lunas-game {
+  padding: 0.25rem 0;
+}
+
+.lj-moon {
+  position: relative;
+  font-size: clamp(1.6rem, 6vw, 2.2rem);
+  text-align: center;
+  margin: 0.25rem 0;
+  line-height: 1.5;
+  word-break: break-all;
+  min-height: 3rem;
+}
+
+.lj-compare {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.75rem;
+  word-break: normal;
+}
+
+.lj-planet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.lj-label {
+  font-size: 0.72rem;
+  color: #9b7ec8;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.lj-vs {
+  font-size: 0.9rem;
+  color: #6a5a9a;
+  font-weight: 700;
+  align-self: center;
+  padding-top: 1.2rem;
+  flex-shrink: 0;
+}
+
+.moon-group {
+  font-size: 1em;
+  letter-spacing: 0.04em;
+  word-break: break-all;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.moon-particle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  font-size: 1rem;
+  pointer-events: none;
+  animation: moonBurst 0.75s ease-out forwards;
+  animation-delay: var(--del, 0s);
+}
+
+@keyframes moonBurst {
+  0%   { transform: translate(-50%, -50%) rotate(var(--angle, 0deg)) translateY(0)     scale(1);   opacity: 1; }
+  100% { transform: translate(-50%, -50%) rotate(var(--angle, 0deg)) translateY(-52px) scale(0.2); opacity: 0; }
+}
+
+.moon-orbit {
+  animation: moonOrbit 0.9s ease-out;
+}
+
+@keyframes moonOrbit {
+  0%   { transform: scale(1) rotate(0deg); }
+  25%  { transform: scale(1.15) rotate(8deg);  filter: drop-shadow(0 0 12px rgba(255, 215, 0, 0.7)); }
+  50%  { transform: scale(1.15) rotate(-8deg); filter: drop-shadow(0 0 14px rgba(255, 215, 0, 0.8)); }
+  75%  { transform: scale(1.08) rotate(4deg);  filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.5)); }
+  100% { transform: scale(1) rotate(0deg);     filter: none; }
+}
+
+.moon-fall {
+  animation: moonFall 0.55s ease-in;
+}
+
+@keyframes moonFall {
+  0%   { transform: translateY(0) rotate(0deg); }
+  20%  { transform: translateY(-4px) rotate(-3deg); }
+  55%  { transform: translateY(18px) rotate(5deg); filter: drop-shadow(0 6px 8px rgba(255, 80, 80, 0.5)); }
+  80%  { transform: translateY(6px) rotate(-2deg); }
+  100% { transform: translateY(0) rotate(0deg); filter: none; }
+}
+
+.lj-feedback {
+  min-height: 1.6rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin: 0.4rem 0;
+  text-align: center;
+}
+
+.lj-ok { color: #4cff80; }
+.lj-ko { color: #ff7070; }
+
+.answer-grid-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+/* ── Responsive: móvil pequeño (320px) ── */
+@media (max-width: 360px) {
+  .status-panel {
+    padding: 1rem 1.2rem;
+  }
+  .btn-galaxy {
+    min-width: 70px;
+    min-height: 70px;
+  }
+}

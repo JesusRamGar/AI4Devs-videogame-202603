@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>MathGalaxyKids 🚀</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <div id="galaxy-stage">
+
+    <!-- Capa de estrellas — generada por JS -->
+    <div id="starfield" aria-hidden="true"></div>
+
+    <!-- Contenedor principal del motor -->
+    <div id="game-container">
+
+      <!-- Pantalla: Hangar de misiones (placeholder v0.1) -->
+      <div id="screen-hangar" class="screen active">
+        <div class="hangar-logo">🚀</div>
+        <h1>MathGalaxyKids</h1>
+        <p class="hangar-subtitle">Estación Galáctica — Sistema Solar</p>
+
+        <div class="status-panel">
+          <div class="status-label">Motor de misiones</div>
+          <div class="status-value">
+            <span id="mission-count">0</span> misiones registradas
+          </div>
+          <div id="mission-list" class="mission-list">
+            — Sin misiones activas —
+          </div>
+        </div>
+
+        <p class="engine-status">
+          Motor v0.1 — <span>ONLINE</span>
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── Núcleo del motor (orden de carga importa) ── -->
+  <script src="js/MiniGame.js"></script>
+  <script src="js/ScoreManager.js"></script>
+  <script src="js/GameManager.js"></script>
+
+  <!-- ── Minijuegos (descomentar al añadir cada uno) ── -->
+  <script src="js/minigames/CoheteExplorador.js"></script>
+  <script src="js/minigames/Asteroides.js"></script>
+  <script src="js/minigames/LunasJupiter.js"></script>
+
+  <!-- ── Arranque ── -->
+  <script src="js/main.js"></script>
+
+</body>
+</html>
